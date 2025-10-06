@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PGC Interactivo — Teoría y Ejercicios</title>
+<style>
+  :root{
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --glass: rgba(255,255,255,0.6);
+    --radius: 14px;
+    --shadow: 0 8px 24px rgba(15,23,42,0.08);
+  }
+  [data-theme="dark"]{
+    --bg: #0b1220;
+    --card: #071027;
+    --muted: #9aa8bf;
+    --accent: #60a5fa;
+    --glass: rgba(255,255,255,0.03);
+    --shadow: 0 10px 30px rgba(2,6,23,0.6);
+  }
+
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+  body{background:linear-gradient(180deg,var(--bg),#ffffff00);padding:28px;color:var(--muted);-webkit-font-smoothing:antialiased;}
+  .app{
+    max-width:1200px;margin:0 auto;
+    display:flex;flex-direction:column;gap:20px;
+  }
+
+  header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  .logo{display:flex;gap:12px;align-items:center;}
+  .logo .emoji{font-size:32px}
+  h1{margin:0;font-size:20px;color:var(--accent);font-weight:700;}
+  p.lead{margin:0;color:var(--muted);font-size:13px;}
+
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .search{
+    display:flex;align-items:center;background:var(--card);padding:8px 12px;border-radius:999px;box-shadow:var(--shadow);
+  }
+  .search input{border:0;background:transparent;outline:0;color:var(--muted);width:240px;font-size:14px;}
+  .btn{
+    background:var(--card);border:0;padding:8px 12px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow);color:var(--muted);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.active{background:var(--accent);color:white;}
+
+  .tabs{display:flex;gap:8px;margin-top:12px;}
+  .tab{background:var(--card);border:0;padding:10px 18px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow);color:var(--muted);font-size:14px;font-weight:600;}
+  .tab.active{background:var(--accent);color:white;}
+  .tab:hover{transform:translateY(-2px);}
+
+  main{display:grid;grid-template-columns:1fr;gap:18px;}
+  @media(min-width:880px){
+    main{grid-template-columns: 1fr 360px;}
+  }
+
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+
+  /* GRID OF CARDS */
+  .grid{
+    display:grid;gap:16px;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  }
+
+  .card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease;
+    min-height:120px;
+  }
+  .card:hover{transform:translateY(-6px)}
+  .card-head{
+    display:flex;gap:12px;align-items:center;padding:16px;cursor:pointer;
+  }
+  .fig{
+    width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;
+    background:linear-gradient(135deg,var(--glass),transparent);backdrop-filter: blur(6px);
+    border:1px solid rgba(0,0,0,0.04);
+  }
+  .meta{flex:1}
+  .title{font-size:16px;color:var(--accent);font-weight:700;margin:0;}
+  .subtitle{font-size:13px;margin-top:4px;color:var(--muted);}
+
+  .card-body{padding:0 16px 16px;line-height:1.45;color:var(--muted);font-size:14px;display:none; /* Inicia Oculto */}
+  .card-body.open{display:block}
+
+  .examples{
+    margin-top:12px;
+    padding:12px;
+    background:rgba(96,165,250,0.08);
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    font-size:13px;
+  }
+  .examples strong{color:var(--accent);}
+  .example-item{
+    margin-top:8px;
+    padding:8px;
+    background:rgba(0,0,0,0.15);
+    border-radius:6px;
+    font-family:'Courier New',monospace;
+    font-size:12px;
+  }
+
+  .exercise{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .exercise h3{color:var(--accent);margin-top:0;}
+  .exercise-num{
+    display:inline-block;
+    background:var(--accent);
+    color:white;
+    padding:4px 12px;
+    border-radius:6px;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  .enunciado{
+    background:rgba(96,165,250,0.08);
+    padding:12px;
+    border-radius:8px;
+    margin:10px 0;
+    line-height:1.6;
+  }
+  .solution{
+    margin-top:12px;
+    padding:12px;
+    background:rgba(34,197,94,0.08);
+    border-left:3px solid #22c55e;
+    border-radius:8px;
+  }
+  .solution-step{
+    margin-top:8px;
+    padding:8px;
+    background:rgba(0,0,0,0.15);
+    border-radius:6px;
+    font-family:'Courier New',monospace;
+    font-size:12px;
+  }
+
+  .toggle{
+    margin-left:auto;background:transparent;border:0;font-size:20px;cursor:pointer;color:var(--muted);
+    transition: transform .3s ease;
+  }
+  .card-body.open + .toggle {
+    transform: rotate(45deg); /* Gira o '+' para fazer um 'x' ou usar um ícone diferente */
+  }
+
+
+  aside.panel{
+    background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);height:fit-content;
+  }
+  .panel h2{margin:0;font-size:16px;color:var(--accent)}
+  .panel p{margin:8px 0 0;color:var(--muted);font-size:14px}
+
+  footer{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:6px;color:var(--muted);font-size:13px;flex-wrap:wrap;}
+
+  .card:focus-within{outline:3px solid rgba(37,99,235,0.12)}
+  .kbd{background:rgba(0,0,0,0.06);padding:4px 8px;border-radius:6px;font-size:12px;color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-theme="dark">
+  <header>
+    <div class="logo">
+      <div class="emoji" aria-hidden="true">📘</div>
+      <div>
+        <h1>PGC Interactivo — Plan General de Contabilidad</h1>
+        <p class="lead">Haz clic en las figuras para abrir — explicaciones con títulos, subtítulos y ejemplos</p>
+      </div>
+    </div>
+
+    <div class="controls" role="region" aria-label="Controles">
+      <div class="search" title="Buscar temas">
+        <span aria-hidden="true">🔎</span>
+        <input id="search" type="search" placeholder="Buscar (ej.: Activo, Balance, Grupo 6)"/>
+      </div>
+      <button id="themeToggle" class="btn" title="Cambiar tema" aria-pressed="true">🌞 Tema</button>
+      <button id="expandAll" class="btn" title="Abrir todo">⤴️ Abrir todo</button>
+      <button id="collapseAll" class="btn" title="Cerrar todo">⤵️ Cerrar todo</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="teoria">📚 Teoría</button>
+    <button class="tab" data-tab="ejercicios">✍️ Ejercicios</button>
+    <button class="tab" data-tab="soluciones">✅ Soluciones</button>
+  </div>
+
+  <main>
+    <section>
+      <div class="tab-content active" id="teoria">
+        <div class="grid" id="cardsGrid" aria-live="polite">
+          <article class="card" data-keywords="pgc plan general contabilidad marco conceptual normas registro valoracion cuadro cuentas definiciones" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">🧭</div>
+              <div class="meta">
+                <div class="title">Partes del PGC</div>
+                <div class="subtitle">Marco conceptual • Normas • Cuadro de cuentas</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-pgc">➕</button>
+            </div>
+            <div class="card-body" id="body-pgc" role="region" aria-label="Partes del PGC">
+              <h3 style="margin-top:0">Título: Qué compone el PGC</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: Las piezas del libro de reglas</h4>
+              <div>Explicación: El <strong>PGC</strong> es como un libro de reglas para la contabilidad. Contiene un <em>marco conceptual</em> (las ideas), las <em>normas de registro y valoración</em> (cómo medir y anotar), las <em>cuentas anuales</em> (informes) y el <em>cuadro de cuentas</em> (la lista de cuentas).</div>
+              <div class="examples">
+                <strong>📚 Ejemplo Práctico:</strong>
+                <div class="example-item">Norma de Valoración: Dice que una máquina comprada por €5.000 debe registrarse por el coste original.</div>
+                <div class="example-item">Cuadro de Cuentas: Lista donde veo que "Maquinaria" tiene el código 213.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="cuentas anuales balance cuenta resultados memoria estados financieros" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">📊</div>
+              <div class="meta">
+                <div class="title">Cuentas Anuales</div>
+                <div class="subtitle">Balance • Cuenta de resultados • Memoria</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-cuentas">➕</button>
+            </div>
+            <div class="card-body" id="body-cuentas" role="region" aria-label="Cuentas Anuales">
+              <h3 style="margin-top:0">Título: Qué son las Cuentas Anuales</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: Los informes que muestran la salud de la empresa</h4>
+              <div>Explicación: Las <strong>cuentas anuales</strong> son los informes del año. El <strong>Balance</strong> muestra lo que la empresa tiene (activo) y debe (pasivo + patrimonio). La <strong>Cuenta de resultados</strong> muestra si ganó o perdió en el año. La <strong>memoria</strong> añade explicaciones extras.</div>
+              <div class="examples">
+                <strong>📊 Ejemplo de Balance:</strong>
+                <div class="example-item">ACTIVO: Caja €1.000, Mercaderías €3.000, Maquinaria €10.000 = Total €14.000</div>
+                <div class="example-item">PASIVO: Proveedores €2.000 | PATRIMONIO: Capital €12.000 = Total €14.000</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="grupo 1 financiacion basica capital deuda largo plazo patrimonio neto" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">🏦</div>
+              <div class="meta">
+                <div class="title">Grupo 1 — Financiación Básica</div>
+                <div class="subtitle">Capital social • Deudas a largo plazo</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-g1">➕</button>
+            </div>
+            <div class="card-body" id="body-g1" role="region" aria-label="Grupo 1">
+              <h3 style="margin-top:0">Título: Financiación Básica</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: El dinero de los dueños y las deudas largas</h4>
+              <div>Explicación: Incluye el <em>capital social</em> (lo que los socios aportaron) y deudas que se pagarán después de 1 año (préstamos de larga duración).</div>
+              <div class="examples">
+                <strong>💼 Ejemplo de Asiento:</strong>
+                <div class="example-item">Los socios aportan €50.000 → (100) Capital Social en Haber</div>
+                <div class="example-item">Empresa toma préstamo de 5 años → (170) Deudas LP con entidades de crédito</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="grupo 2 activo no corriente inmovilizado terrenos construcciones maquinaria mobiliario 217 213" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">🏗️</div>
+              <div class="meta">
+                <div class="title">Grupo 2 — Activo No Corriente</div>
+                <div class="subtitle">Bienes de larga duración (máquinas, terrenos)</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-g2">➕</button>
+            </div>
+            <div class="card-body" id="body-g2" role="region" aria-label="Grupo 2">
+              <h3 style="margin-top:0">Título: Activo No Corriente</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: Cosas que duran muchos años</h4>
+              <div>Explicación: Aquí van terrenos (210), construcciones (211), maquinaria (213), mobiliario (216), equipos informáticos (217). Son bienes que la empresa usa por mucho tiempo.</div>
+              <div class="examples">
+                <strong>🏭 Ejemplo de Compra:</strong>
+                <div class="example-item">Compra máquina por €8.000 → Debe (213) Maquinaria €8.000 | Haber (572) Bancos €8.000</div>
+                <div class="example-item">Compra ordenador €1.200 → Debe (217) Equipos informáticos €1.200</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="grupo 3 existencias stock mercaderias inventario 300" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">📦</div>
+              <div class="meta">
+                <div class="title">Grupo 3 — Existencias</div>
+                <div class="subtitle">Stock de mercaderías</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-g3">➕</button>
+            </div>
+            <div class="card-body" id="body-g3" role="region" aria-label="Grupo 3">
+              <h3 style="margin-top:0">Título: Existencias</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: El stock inicial y final</h4>
+              <div>Explicación: El stock (cuenta 300) es lo que la empresa guarda para vender. Tenemos stock inicial (al principio del año) y stock final (al final).</div>
+              <div class="examples">
+                <strong>📦 Ejemplo de Movimiento:</strong>
+                <div class="example-item">Stock Inicial: €2.000 en mercaderías en almacén (01/ene)</div>
+                <div class="example-item">Compras en el año: €15.000 | Stock Final: €3.000 (31/dic)</div>
+                <div class="example-item">Coste de las ventas = 2.000 + 15.000 - 3.000 = €14.000</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="grupo 4 acreedores deudores clientes proveedores 430 400" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">🤝</div>
+              <div class="meta">
+                <div class="title">Grupo 4 — Acreedores y Deudores</div>
+                <div class="subtitle">Clientes (deudores) y proveedores (acreedores)</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-g4">➕</button>
+            </div>
+            <div class="card-body" id="body-g4" role="region" aria-label="Grupo 4">
+              <h3 style="margin-top:0">Título: Operaciones comerciales corto plazo</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: El día a día de compras y ventas</h4>
+              <div>Explicación: <strong>Clientes</strong> (430) son quienes aún no pagaron y nos deben. <strong>Proveedores</strong> (400) son a quienes debemos pagar.</div>
+              <div class="examples">
+                <strong>🤝 Ejemplo de Transacciones:</strong>
+                <div class="example-item">Venta a crédito €5.000 → Debe (430) Clientes €5.000 | Haber (700) Ventas €5.000</div>
+                <div class="example-item">Compra a crédito €3.000 → Debe (600) Compras €3.000 | Haber (400) Proveedores €3.000</div>
+                <div class="example-item">Cliente paga → Debe (572) Bancos €5.000 | Haber (430) Clientes €5.000</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="grupo 5 tesoreria bancos caja 570 572 deudas corto plazo 520" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">💰</div>
+              <div class="meta">
+                <div class="title">Grupo 5 — Cuentas Financieras</div>
+                <div class="subtitle">Caja, bancos y deudas a corto plazo</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-g5">➕</button>
+            </div>
+            <div class="card-body" id="body-g5" role="region" aria-label="Grupo 5">
+              <h3 style="margin-top:0">Título: Dinero y bancos</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: El dinero que tenemos disponible</h4>
+              <div>Explicación: Incluye la posesión de dinero (caja 570), cuentas bancarias (572) y deudas de corto plazo con bancos (520). Esencial para saber la liquidez.</div>
+              <div class="examples">
+                <strong>💰 Ejemplo de Movimiento:</strong>
+                <div class="example-item">Dinero en caja €500 → Cuenta (570) Caja</div>
+                <div class="example-item">Saldo bancario €15.000 → Cuenta (572) Bancos</div>
+                <div class="example-item">Préstamo vence en 6 meses €8.000 → Cuenta (520) Deudas CP</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="grupo 6 compras gastos sueldos salarios alquiler 600 640 621 628" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">💸</div>
+              <div class="meta">
+                <div class="title">Grupo 6 — Compras y Gastos</div>
+                <div class="subtitle">Gastos del día a día: luz, salarios, alquileres</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-g6">➕</button>
+            </div>
+            <div class="card-body" id="body-g6" role="region" aria-label="Grupo 6">
+              <h3 style="margin-top:0">Título: Gastos</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: Lo que la empresa paga</h4>
+              <div>Explicación: Cuenta 600 para compras de mercaderías; 621 para alquiler; 640 para salarios; 628 para suministros (agua, luz). Los gastos reducen el resultado del ejercicio.</div>
+              <div class="examples">
+                <strong>💸 Ejemplo de Asientos de Gastos:</strong>
+                <div class="example-item">Pagar alquiler €1.000 → Debe (621) Alquileres €1.000 | Haber (572) Bancos €1.000</div>
+                <div class="example-item">Pagar salarios €3.500 → Debe (640) Salarios €3.500 | Haber (572) Bancos €3.500</div>
+                <div class="example-item">Factura de luz €200 → Debe (628) Suministros €200 | Haber (410) Acreedores €200</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="grupo 7 ventas ingresos 700 752 759 intereses ingresos financieros" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">🛒</div>
+              <div class="meta">
+                <div class="title">Grupo 7 — Ventas e Ingresos</div>
+                <div class="subtitle">Ventas, alquileres cobrados, intereses</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-g7">➕</button>
+            </div>
+            <div class="card-body" id="body-g7" role="region" aria-label="Grupo 7">
+              <h3 style="margin-top:0">Título: Ingresos</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: Lo que la empresa gana</h4>
+              <div>Explicación: 700 es la venta de mercaderías; 752 es el alquiler que cobramos; 769 puede incluir ingresos financieros (intereses ganados). Los ingresos aumentan el resultado.</div>
+              <div class="examples">
+                <strong>🛒 Ejemplo de Asientos de Ingresos:</strong>
+                <div class="example-item">Venta al contado €2.000 → Debe (572) Bancos €2.000 | Haber (700) Ventas €2.000</div>
+                <div class="example-item">Cobrar alquiler €800 → Debe (572) Bancos €800 | Haber (752) Ingresos por alquileres €800</div>
+                <div class="example-item">Intereses bancarios cobrados €50 → Debe (572) Bancos €50 | Haber (769) Ingresos financieros €50</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-keywords="cuentas mas utilizadas clientes proveedores caja ventas compras 300 430 400 570 700 600" tabindex="0">
+            <div class="card-head">
+              <div class="fig" aria-hidden="true">🔖</div>
+              <div class="meta">
+                <div class="title">Cuentas más utilizadas</div>
+                <div class="subtitle">Resumen rápido con ejemplos</div>
+              </div>
+              <button class="toggle" aria-expanded="false" aria-controls="body-mas">➕</button>
+            </div>
+            <div class="card-body" id="body-mas" role="region" aria-label="Cuentas usadas">
+              <h3 style="margin-top:0">Título: Cuentas clave</h3>
+              <h4 style="margin:6px 0 8px;color:var(--muted)">Subtítulo: Ejemplos y dónde encontrarlas</h4>
+              <div>Explicación: <strong>300</strong> (Mercaderías - stock), <strong>430</strong> (Clientes), <strong>400</strong> (Proveedores), <strong>570/572</strong> (Caja / Bancos), <strong>600</strong> (Compras), <strong>700</strong> (Ventas). ¡Memoriza estos para ejercicios prácticos!</div>
+              <div class="examples">
+                <strong>📚 Ejercicio Completo:</strong>
+                <div class="example-item">1. Empezamos con €10.000 en banco (572) y €5.000 de Capital (100)</div>
+                <div class="example-item">2. Compramos mercaderías €3.000 a crédito → (600)/(400)</div>
+                <div class="example-item">3. Vendemos por €5.000 al contado → (572)/(700)</div>
+                <div class="example-item">4. Pagamos proveedor €3.000 → (400)/(572)</div>
+                <div class="example-item">Saldo final: Banco €12.000, Resultado +€2.000 (ventas - compras)</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="tab-content" id="ejercicios">
+        <h2 style="color:var(--accent);margin-bottom:20px;">✍️ Ejercicios Prácticos</h2>
+        
+        <div class="exercise">
+          <span class="exercise-num">GRUPO 1 - Ejercicio 1</span>
+          <h3>Constitución de sociedad</h3>
+          <div class="enunciado">
+            Tres socios constituyen una empresa y aportan €60.000 en efectivo que ingresan en el banco. Registra el asiento contable.
+          </div>
+        </div>
+
+        <div class="exercise">
+          <span class="exercise-num">GRUPO 1 - Ejercicio 2</span>
+          <h3>Préstamo a largo plazo</h3>
+          <div class="enunciado">
+            La empresa solicita un préstamo bancario de €30.000 a devolver en 4 años. El dinero se ingresa en la cuenta bancaria. Registra la operación.
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="soluciones">
+        <h2 style="color:var(--accent);margin-bottom:20px;">✅ Soluções dos Exercícios</h2>
+        
+        <div class="exercise">
+          <span class="exercise-num">GRUPO 1 - Solução 1</span>
+          <h3>Constituição de sociedade</h3>
+          <div class="solution">
+            <strong>Asiento Contable:</strong>
+            <div class="solution-step">
+              DEBE: (572) Bancos c/c: €60.000<br>
+              HABER: (100) Capital Social: €60.000
+            </div>
+            <p class="small" style="margin-top:8px;">Explicação: O ativo (Bancos) aumenta (vai ao Debe). O Patrimônio Líquido (Capital Social) aumenta (vai ao Haber).</p>
+          </div>
+        </div>
+
+        <div class="exercise">
+          <span class="exercise-num">GRUPO 1 - Solução 2</span>
+          <h3>Préstamo a longo prazo</h3>
+          <div class="solution">
+            <strong>Asiento Contable:</strong>
+            <div class="solution-step">
+              DEBE: (572) Bancos c/c: €30.000<br>
+              HABER: (170) Deudas a largo prazo c/c: €30.000
+            </div>
+            <p class="small" style="margin-top:8px;">Explicação: O ativo (Bancos) aumenta (Debe). O Passivo Não Corrente (Deudas LP) aumenta (Haber).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>💡 Dica Rápida</h2>
+      <p>No <strong>Plano Geral de Contabilidade (PGC)</strong>, as contas de <strong>Ativo</strong> (bens e direitos) aumentam no <strong>Debe</strong> e diminuem no Haber. As contas de <strong>Passivo</strong> (obrigações) e <strong>Patrimônio Líquido</strong> (capital, reservas) funcionam ao contrário: aumentam no <strong>Haber</strong> e diminuem no Debe.</p>
+      <div style="margin-top:16px;">
+        <span class="kbd">DEBE</span>: Aumenta Ativo e Gastos (Grupos 2, 3, 4, 5, 6)
+      </div>
+      <div style="margin-top:8px;">
+        <span class="kbd">HABER</span>: Aumenta Passivo, PL e Receitas (Grupos 1, 4, 5, 7)
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span>© 2025 PGC Interactivo</span>
+    <span>Feito com HTML, CSS e JavaScript puro.</span>
+  </footer>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // ----------------------------------------------------
+    // 1. LÓGICA DAS ABAS (Tabs)
+    // ----------------------------------------------------
+    const tabButtons = document.querySelectorAll('.tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    function switchTab(clickedTab) {
+      const targetTabId = clickedTab.getAttribute('data-tab');
+      
+      // 1. Remover 'active' de todos os botões e conteúdos
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabContents.forEach(content => content.classList.remove('active'));
+
+      // 2. Adicionar 'active' no botão clicado e no conteúdo correspondente
+      clickedTab.classList.add('active');
+      const targetContent = document.getElementById(targetTabId);
+      if (targetContent) {
+        targetContent.classList.add('active');
+      }
+    }
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => switchTab(button));
+    });
+
+    // ----------------------------------------------------
+    // 2. LÓGICA DOS CARDS (Toggle)
+    // ----------------------------------------------------
+    const allCards = document.querySelectorAll('.card');
+
+    function toggleCard(cardElement) {
+      const body = cardElement.querySelector('.card-body');
+      const toggleBtn = cardElement.querySelector('.toggle');
+      
+      if (body && toggleBtn) {
+        const isOpen = body.classList.contains('open');
+        
+        // Alterna a classe 'open' e o atributo aria-expanded
+        body.classList.toggle('open');
+        toggleBtn.setAttribute('aria-expanded', !isOpen);
+        toggleBtn.textContent = isOpen ? '➕' : '➖';
+      }
+    }
+
+    allCards.forEach(card => {
+      // 2a. Expansão ao clicar no cabeçalho inteiro
+      const cardHead = card.querySelector('.card-head');
+      cardHead.addEventListener('click', (event) => {
+        // Previne que o clique no botão 'toggle' ative o card duas vezes
+        if (!event.target.closest('.toggle')) { 
+          toggleCard(card);
+        }
+      });
+
+      // 2b. Expansão ao clicar no botão 'toggle' específico
+      const toggleBtn = card.querySelector('.toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => toggleCard(card));
+      }
+
+      // 2c. Expansão ao pressionar ENTER/SPACE no card (para acessibilidade)
+      card.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          // Previne rolagem de tela se for 'Space'
+          event.preventDefault(); 
+          toggleCard(card);
+        }
+      });
+    });
+    
+    // ----------------------------------------------------
+    // 3. LÓGICA DOS CONTROLES GLOBAIS
+    // ----------------------------------------------------
+    const expandAllBtn = document.getElementById('expandAll');
+    const collapseAllBtn = document.getElementById('collapseAll');
+    const themeToggleBtn = document.getElementById('themeToggle');
+    const appContainer = document.getElementById('app');
+
+    // Função para Abrir/Fechar todos os cards
+    function setAllCardsState(shouldOpen) {
+      allCards.forEach(card => {
+        const body = card.querySelector('.card-body');
+        const toggleBtn = card.querySelector('.toggle');
+        
+        if (body && toggleBtn) {
+          if (shouldOpen) {
+            body.classList.add('open');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            toggleBtn.textContent = '➖';
+          } else {
+            body.classList.remove('open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.textContent = '➕';
+          }
+        }
+      });
+    }
+
+    expandAllBtn.addEventListener('click', () => setAllCardsState(true));
+    collapseAllBtn.addEventListener('click', () => setAllCardsState(false));
+
+    // Lógica do botão de Tema
+    themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = appContainer.getAttribute('data-theme');
+        if (currentTheme === 'dark') {
+            appContainer.setAttribute('data-theme', 'light');
+            themeToggleBtn.innerHTML = '🌙 Tema';
+        } else {
+            appContainer.setAttribute('data-theme', 'dark');
+            themeToggleBtn.innerHTML = '🌞 Tema';
+        }
+    });
+    
+    // ----------------------------------------------------
+    // 4. LÓGICA DE PESQUISA (Opcional, mas útil)
+    // ----------------------------------------------------
+    const searchInput = document.getElementById('search');
+
+    searchInput.addEventListener('keyup', () => {
+      const filter = searchInput.value.toLowerCase();
+      
+      allCards.forEach(card => {
+        const keywords = card.getAttribute('data-keywords');
+        
+        if (keywords.includes(filter)) {
+          card.style.display = 'flex'; // Mostra o card
+        } else {
+          card.style.display = 'none'; // Oculta o card
+        }
+      });
+    });
+
+
+  });
+</script>
+</body>
+</html>
